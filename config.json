@@ -1,0 +1,13 @@
+{
+  "data_path": "data/dataset_ewallet.csv",
+  "output_dir": "output",
+  "text_col": "content",
+  "score_col": "score",
+  "model_name": "indobenchmark/indobert-base-p2",
+  "max_length": 128,
+  "test_size": 0.2,
+  "random_state": 42,
+  "batch_size": 16,
+  "epochs": 3,
+  "learning_rate": 2e-5
+}

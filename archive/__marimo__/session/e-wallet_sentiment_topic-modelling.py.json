@@ -1,0 +1,798 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.23.5",
+    "script_metadata_hash": "4ea4bbccaea4312728640cb861eb22a1"
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "1d0db38904205bec4d6f6f6a1f6cec3e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "5d1879833e3d8338a7dad81b19a077d7",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "59e02f8b2693678312e89bc27257cc1f",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"nlp-sentiment-analysis-with-indobert-and-topic-modelling-with-bertopic\">NLP: Sentiment Analysis with IndoBERT and Topic Modelling with BERTopic</h1>\n<span class=\"paragraph\">Pipeline: IndoBERT Sentiment Analysis + BERTopic Topic Modeling</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "05ae4f1d059230b02ed20a7763bb95a3",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"outline\">Outline</h2>\n<ol>\n<li>Setup &amp; Config</li>\n<li>Load Data</li>\n<li>Quick EDA (distributions &amp; nulls)</li>\n<li>Preprocessing (Alay normalization, cleaning, stemming)</li>\n<li>Sentiment: Train/Val split</li>\n<li>Sentiment: Tokenization &amp; Datasets</li>\n<li>Sentiment: Training (Trainer)</li>\n<li>Sentiment: Evaluation (report + confusion matrix)</li>\n<li>Topic Modeling with BERTopic (optionally subset by sentiment)</li>\n<li>Save Artifacts</li>\n</ol></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "775a6b25fc9cb686024ffe33bd8358aa",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"1-setup-config\">1) Setup &amp; Config</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "b2f81d59ff2923ad7e03f1f0eecfeecb",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "6ee621ede31ed68666a5a5488986183a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "5c7f4990f66894417d2f8ce7c7f6ba39",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "a191488e37c4943ee8f419c521f7ad8c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "4aeba7f4dba780a415def0ed520dbc2c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"2-load-data\">2) Load Data</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "6bba58fc351a2ff2d97f79ce3493c737",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='Kclp-0' random-id='7938072e-921b-389d-9198-59c023c46002'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;package&#92;&quot;:&#92;&quot;com.shopeepay.id&#92;&quot;,&#92;&quot;lang&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;country&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;reviewId&#92;&quot;:&#92;&quot;6decf930-70da-4062-91be-859514d88d69&#92;&quot;,&#92;&quot;userName&#92;&quot;:&#92;&quot;rahmah yusup&#92;&quot;,&#92;&quot;score&#92;&quot;:1,&#92;&quot;at&#92;&quot;:&#92;&quot;2025-05-01T00:20:39&#92;&quot;,&#92;&quot;content&#92;&quot;:&#92;&quot;harus verifikasi wajah terus, padahal sebelum aplikasi ini ada, saya udah bisa verifikasi wajah. top up bisa, transfer malah gak bisa. kocak.&#92;&quot;,&#92;&quot;replyContent&#92;&quot;:&#92;&quot;Hi Kak, Mohon maaf mengenai kendala perlu verifikasi wajah untuk transaksi. Mohon menghubungi kami melalui DM ke Instagram @ShopeePay_ID yang bercentang biru, dengan menginformasikan detail kendalanya untuk bantuan lebih lanjut. ^KS&#92;&quot;,&#92;&quot;repliedAt&#92;&quot;:&#92;&quot;2025-05-01T06:23:47&#92;&quot;,&#92;&quot;thumbsUpCount&#92;&quot;:0,&#92;&quot;reviewCreatedVersion&#92;&quot;:NaN},{&#92;&quot;package&#92;&quot;:&#92;&quot;com.shopeepay.id&#92;&quot;,&#92;&quot;lang&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;country&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;reviewId&#92;&quot;:&#92;&quot;76f5b6e1-69c1-4ea3-8526-672f39fd9cb5&#92;&quot;,&#92;&quot;userName&#92;&quot;:&#92;&quot;Atang Wahyudi&#92;&quot;,&#92;&quot;score&#92;&quot;:5,&#92;&quot;at&#92;&quot;:&#92;&quot;2025-05-01T00:15:18&#92;&quot;,&#92;&quot;content&#92;&quot;:&#92;&quot;membantu&#92;&quot;,&#92;&quot;replyContent&#92;&quot;:&#92;&quot;Hi Kak , Terima kasih telah memberikan penilaian yang baik. Kami senang jika menggunakan aplikasi ShopeePay dapat membantu kegiatan kakak sehari-hari. Jangan sampai ketinggalan juga untuk promo-promo menarik dari ShopeePay yang ada di Instagram kami @ShopeePay_ID ya. Selamat berbelanja dengan ShopeePay ^KS&#92;&quot;,&#92;&quot;repliedAt&#92;&quot;:&#92;&quot;2025-05-01T06:24:21&#92;&quot;,&#92;&quot;thumbsUpCount&#92;&quot;:0,&#92;&quot;reviewCreatedVersion&#92;&quot;:&#92;&quot;1.29.05&#92;&quot;},{&#92;&quot;package&#92;&quot;:&#92;&quot;com.shopeepay.id&#92;&quot;,&#92;&quot;lang&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;country&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;reviewId&#92;&quot;:&#92;&quot;bf3b5e2b-982d-4f72-b4f2-6cd065d74191&#92;&quot;,&#92;&quot;userName&#92;&quot;:&#92;&quot;RUSLI 069&#92;&quot;,&#92;&quot;score&#92;&quot;:5,&#92;&quot;at&#92;&quot;:&#92;&quot;2025-05-01T00:12:23&#92;&quot;,&#92;&quot;content&#92;&quot;:&#92;&quot;good&#92;&quot;,&#92;&quot;replyContent&#92;&quot;:&#92;&quot;Hi Kak , Terima kasih sudah memberikan penilaian baik bagi aplikasi ShopeePay. Kami akan terus memberikan yang terbaik bagi pengguna aplikasi ShopeePay. Selamat beraktivitas. ^KS&#92;&quot;,&#92;&quot;repliedAt&#92;&quot;:&#92;&quot;2025-05-01T06:25:33&#92;&quot;,&#92;&quot;thumbsUpCount&#92;&quot;:0,&#92;&quot;reviewCreatedVersion&#92;&quot;:&#92;&quot;1.29.05&#92;&quot;},{&#92;&quot;package&#92;&quot;:&#92;&quot;com.shopeepay.id&#92;&quot;,&#92;&quot;lang&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;country&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;reviewId&#92;&quot;:&#92;&quot;5f289e36-e607-46a4-8918-50be0b6b64be&#92;&quot;,&#92;&quot;userName&#92;&quot;:&#92;&quot;Mey Linda&#92;&quot;,&#92;&quot;score&#92;&quot;:5,&#92;&quot;at&#92;&quot;:&#92;&quot;2025-05-01T00:05:50&#92;&quot;,&#92;&quot;content&#92;&quot;:&#92;&quot;pakai shopay pembayaran lebih cepat dan instan,&#92;&quot;,&#92;&quot;replyContent&#92;&quot;:&#92;&quot;Hi Kak. Terima kasih telah menggunakan ShopeePay. Selain mudah melakukan pembayaran, aplikasi ShopeePay juga memiliki banyak promo menarik yang sayang untuk dilewatkan. Mari melakukan pengecekan pada promo-promo yang sedang berlangsung di Instagram resmi kami @ShopeePay_ID yang bercentang biru. Selamat beraktivitas. ^KS&#92;&quot;,&#92;&quot;repliedAt&#92;&quot;:&#92;&quot;2025-05-01T06:24:53&#92;&quot;,&#92;&quot;thumbsUpCount&#92;&quot;:0,&#92;&quot;reviewCreatedVersion&#92;&quot;:&#92;&quot;1.29.05&#92;&quot;},{&#92;&quot;package&#92;&quot;:&#92;&quot;com.shopeepay.id&#92;&quot;,&#92;&quot;lang&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;country&#92;&quot;:&#92;&quot;id&#92;&quot;,&#92;&quot;reviewId&#92;&quot;:&#92;&quot;ae90c977-01ae-47d1-b578-3ae180b9d4e7&#92;&quot;,&#92;&quot;userName&#92;&quot;:&#92;&quot;Lutfih&#92;&quot;,&#92;&quot;score&#92;&quot;:5,&#92;&quot;at&#92;&quot;:&#92;&quot;2025-05-01T00:04:00&#92;&quot;,&#92;&quot;content&#92;&quot;:&#92;&quot;ok,, memudahkan bertransaksi&#92;&quot;,&#92;&quot;replyContent&#92;&quot;:&#92;&quot;Hi Kak Lutfih, Terima kasih telah memberikan penilaian yang baik untuk aplikasi ShopeePay. Kami senang jika kakak menyukai dan dengan menggunakan aplikasi ShopeePay memudahkan kakak untuk bertransaksi. Selamat berbelanja dengan ShopeePay ^KS&#92;&quot;,&#92;&quot;repliedAt&#92;&quot;:&#92;&quot;2025-05-01T06:26:08&#92;&quot;,&#92;&quot;thumbsUpCount&#92;&quot;:0,&#92;&quot;reviewCreatedVersion&#92;&quot;:&#92;&quot;1.27.06&#92;&quot;}]&quot;' data-total-rows='5' data-total-columns='12' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-field-types='[[&quot;package&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;lang&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;country&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;reviewId&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;userName&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;score&quot;,[&quot;integer&quot;,&quot;int64&quot;]],[&quot;at&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;content&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;replyContent&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;repliedAt&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;thumbsUpCount&quot;,[&quot;integer&quot;,&quot;int64&quot;]],[&quot;reviewCreatedVersion&quot;,[&quot;string&quot;,&quot;object&quot;]]]' data-show-filters='true' data-show-download='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "(42306, 12)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "emfo",
+      "code_hash": null,
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "295bff6480811378df0d9b1bb2c77931",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"3-quick-eda\">3) Quick EDA</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "df678a433689a568e10dbc6744ca2168",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='nWHF-0' random-id='bf1c0c6e-e669-43bb-3d1f-00dafab5c40e'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;&#92;&quot;:&#92;&quot;package&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;package&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;lang&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;lang&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;country&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;country&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;reviewId&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;reviewId&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;userName&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;userName&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;score&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;score&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;int64&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;at&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;at&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;content&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;content&#92;&quot;,&#92;&quot;nulls&#92;&quot;:0,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;replyContent&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;replyContent&#92;&quot;,&#92;&quot;nulls&#92;&quot;:28440,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;},{&#92;&quot;&#92;&quot;:&#92;&quot;repliedAt&#92;&quot;,&#92;&quot;column&#92;&quot;:&#92;&quot;repliedAt&#92;&quot;,&#92;&quot;nulls&#92;&quot;:28440,&#92;&quot;dtype&#92;&quot;:&#92;&quot;object&#92;&quot;}]&quot;' data-total-rows='12' data-total-columns='3' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='10' data-field-types='[[&quot;column&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;nulls&quot;,[&quot;integer&quot;,&quot;int64&quot;]],[&quot;dtype&quot;,[&quot;string&quot;,&quot;object&quot;]]]' data-show-filters='true' data-show-download='true' data-show-column-summaries='true' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[[&quot;&quot;,[&quot;string&quot;,&quot;object&quot;]]]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element><marimo-ui-element object-id='nWHF-1' random-id='332f2fac-462a-460d-d117-8ca33fbf4f09'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;package&#92;&quot;:&#92;&quot;id.dana&#92;&quot;,&#92;&quot;count&#92;&quot;:26597},{&#92;&quot;package&#92;&quot;:&#92;&quot;com.gojek.gopay&#92;&quot;,&#92;&quot;count&#92;&quot;:10446},{&#92;&quot;package&#92;&quot;:&#92;&quot;com.shopeepay.id&#92;&quot;,&#92;&quot;count&#92;&quot;:5263}]&quot;' data-total-rows='3' data-total-columns='1' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-field-types='[[&quot;count&quot;,[&quot;integer&quot;,&quot;int64&quot;]]]' data-show-filters='true' data-show-download='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[[&quot;package&quot;,[&quot;string&quot;,&quot;object&quot;]]]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element><marimo-ui-element object-id='nWHF-2' random-id='8dfd768a-0758-9629-09f1-d868b25b6bb0'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;score&#92;&quot;:1,&#92;&quot;count&#92;&quot;:8172},{&#92;&quot;score&#92;&quot;:2,&#92;&quot;count&#92;&quot;:1272},{&#92;&quot;score&#92;&quot;:3,&#92;&quot;count&#92;&quot;:1563},{&#92;&quot;score&#92;&quot;:4,&#92;&quot;count&#92;&quot;:2594},{&#92;&quot;score&#92;&quot;:5,&#92;&quot;count&#92;&quot;:28705}]&quot;' data-total-rows='5' data-total-columns='1' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-field-types='[[&quot;count&quot;,[&quot;integer&quot;,&quot;int64&quot;]]]' data-show-filters='true' data-show-download='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[[&quot;score&quot;,[&quot;integer&quot;,&quot;int64&quot;]]]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "86772221932b8bafd54bc1479e2218a9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"4-preprocessing-cleaning-label-mapping\">4) Preprocessing (cleaning &amp; label mapping)</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "55dfa001f89be81cc265de4818ee2e4e",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "No module named 'Sastrawi'",
+          "traceback": null
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "<span class=\"codehilite\"><div class=\"highlight\"><pre><span></span><span class=\"gt\">Traceback (most recent call last):</span>\n  File <span class=\"nb\">&quot;/tmp/marimo_2506/__marimo__cell_ZHCJ_.py&quot;</span>, line <span class=\"m\">2</span>, in <span class=\"n\">&lt;module&gt;</span>\n<span class=\"w\">    </span><span class=\"kn\">from</span><span class=\"w\"> </span><span class=\"nn\">Sastrawi.Stemmer.StemmerFactory</span><span class=\"w\"> </span><span class=\"kn\">import</span> <span class=\"n\">StemmerFactory</span>\n<span class=\"gr\">ModuleNotFoundError</span>: <span class=\"n\">No module named &#39;Sastrawi&#39;</span>\n</pre></div>\n</span>",
+          "mimetype": "application/vnd.marimo+traceback"
+        }
+      ]
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "c8c79629cd653e93bfb776a16a957d37",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "An ancestor raised an exception (ModuleNotFoundError): ",
+          "traceback": null
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "7cac5f687f4eed1871c3be871c765460",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "An ancestor raised an exception (ModuleNotFoundError): ",
+          "traceback": null
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "c8e20010a7a23339ae8233501f583017",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "An ancestor raised an exception (ModuleNotFoundError): ",
+          "traceback": null
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "<span class=\"codehilite\"><div class=\"highlight\"><pre><span></span><span class=\"gt\">Traceback (most recent call last):</span>\n  File <span class=\"nb\">&quot;/tmp/marimo_2506/__marimo__cell_TqIu_.py&quot;</span>, line <span class=\"m\">1</span>, in <span class=\"n\">&lt;module&gt;</span>\n<span class=\"w\">    </span><span class=\"n\">df</span><span class=\"p\">[</span><span class=\"s1\">&#39;clean_text&#39;</span><span class=\"p\">]</span> <span class=\"o\">=</span> <span class=\"n\">df</span><span class=\"p\">[</span><span class=\"n\">TEXT_COL</span><span class=\"p\">]</span><span class=\"o\">.</span><span class=\"n\">map</span><span class=\"p\">(</span><span class=\"n\">basic_clean</span><span class=\"p\">)</span>\n<span class=\"gr\">NameError</span>: <span class=\"n\">name &#39;basic_clean&#39; is not defined</span>\n</pre></div>\n</span>",
+          "mimetype": "application/vnd.marimo+traceback"
+        }
+      ]
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "84b9490667f9afb754ee569476122a95",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Saved to output/preprocessed_e-wallet.csv\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "299b049e3ae21814783a0d0f17a96532",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"5-sentiment-trainval-split\">5) Sentiment: Train/Val split</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": null,
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "a421423e654b0ccf798fd6e4cad0b079",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "An ancestor raised an exception (ModuleNotFoundError): ",
+          "traceback": null
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "<span class=\"codehilite\"><div class=\"highlight\"><pre><span></span><span class=\"gt\">Traceback (most recent call last):</span>\n  File <span class=\"nb\">&quot;/tmp/marimo_2506/__marimo__cell_ecfG_.py&quot;</span>, line <span class=\"m\">1</span>, in <span class=\"n\">&lt;module&gt;</span>\n<span class=\"w\">    </span><span class=\"kn\">from</span><span class=\"w\"> </span><span class=\"nn\">sklearn.model_selection</span><span class=\"w\"> </span><span class=\"kn\">import</span> <span class=\"n\">train_test_split</span>\n<span class=\"gr\">ModuleNotFoundError</span>: <span class=\"n\">No module named &#39;sklearn&#39;</span>\n</pre></div>\n</span>",
+          "mimetype": "application/vnd.marimo+traceback"
+        }
+      ]
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "898913202b8b586d34536039ec1d0e53",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"6-sentiment-tokenization-datasets\">6) Sentiment: Tokenization &amp; Datasets</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": null,
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "aLJB",
+      "code_hash": "138e9f3ce076db17fdbbd31380035b9d",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "An ancestor raised an exception (ModuleNotFoundError): ",
+          "traceback": null
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nHfw",
+      "code_hash": "5128f2de2cb5e193738cb43f49a0fadd",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "xXTn",
+      "code_hash": "1cd12a7e71003b875fb66246507b2a0c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "AjVT",
+      "code_hash": "9afb1e0151752d0b48d72cfa7f716ca2",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"7-sentiment-training-trainer\">7) Sentiment: Training (Trainer)</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "pHFh",
+      "code_hash": "4ba99bbe2f12c5684ce234668bf98b08",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "exception",
+          "evalue": "An ancestor raised an exception (ModuleNotFoundError): ",
+          "traceback": null
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Number of labels: 3\n",
+          "mimetype": "text/plain"
+        },
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "[transformers] You passed `num_labels=3` which is incompatible to the `id2label` map of length `5`.\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "NCOB",
+      "code_hash": "b5cee4a55669067fd9ec7cdcb7b57fc1",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "aqbW",
+      "code_hash": "73d70d3925658ce14273590a2563c77f",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TRpd",
+      "code_hash": "91f0b5f07ef6fd07d6e3323b4412bdf4",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"8-sentiment-evaluation-report-confusion-matrix\">8) Sentiment: Evaluation (report + confusion matrix)</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TXez",
+      "code_hash": "fc57a7ab76704078e2e572151d23fda1",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "dNNg",
+      "code_hash": "6f325fc03ca9d9da56fde08b9b2f75a6",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "yCnT",
+      "code_hash": "92cb3eab15fa3aa189c646785146b645",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "wlCL",
+      "code_hash": "8c3354eeac30f7c50746d1d6346686e5",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "kqZH",
+      "code_hash": "c5f5c111feeb35507508cd5433175e1c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "wAgl",
+      "code_hash": "e42a8ba6f0ac9261049feb92ad7a81fe",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "rEll",
+      "code_hash": "c22207b60ad267b4d518185c8eed81df",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "dGlV",
+      "code_hash": "066d4f1bc83ea3b79bf1c367b6e76392",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "SdmI",
+      "code_hash": "c855632bc5febcff7aac93c367a19c52",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "lgWD",
+      "code_hash": "2154b25a358ee97e82a0e34b806f0556",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"9-topic-modeling-with-bertopic\">9) Topic Modeling with BERTopic</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "yOPj",
+      "code_hash": "1d872b5e2b777bb4620e5f24c65b47cd",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "fwwy",
+      "code_hash": "44e363bac2e5c8f2cd9d4efce2e49864",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "LJZf",
+      "code_hash": "1a897756e3f5aa332b31cbb51de4de25",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "urSm",
+      "code_hash": "92c7d1ffb968de4e1d81cbffc7e32aba",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "jxvo",
+      "code_hash": "d179f228c9d98d3417739671af50b89e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "mWxS",
+      "code_hash": "f30cc9d573189fca83ea6ad6a9d3a8b6",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "CcZR",
+      "code_hash": "5c77feb2b64560b79345ff7889f46a77",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "YWSi",
+      "code_hash": "630ab178205a1bc929d3810c21c79f7b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "zlud",
+      "code_hash": "58217cc15677a2ea55b36cff6575206d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "tZnO",
+      "code_hash": "4bfc5e3c1bc0c098ac4140ced7af516e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "xvXZ",
+      "code_hash": "cba3e8f487192ac2d721011c980e24bb",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "CLip",
+      "code_hash": "7c70e12a736a775601781cf2819b7d80",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"10-save-artifacts\">10) Save Artifacts</h2></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "YECM",
+      "code_hash": "c6a9585b3d200f7063bdf438ab68750d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "cEAS",
+      "code_hash": "f8e98b7c6edcb0dd33f4eb817bef225b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "iXej",
+      "code_hash": "7dc4df52f9cf795d97ac86e52ddbcc3c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "EJmg",
+      "code_hash": "1673321b1aa439bec2fd101c72f75f91",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "UmEG",
+      "code_hash": "6f566666eca6b754743a388a4457426c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "vEBW",
+      "code_hash": "b7c405871855ca1323278f4f6d760e85",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "kLmu",
+      "code_hash": "36f29f7e023c72a93ec5408f6930b766",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "IpqN",
+      "code_hash": "42d297ff8a8ce6b767313ef61088afde",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "dxZZ",
+      "code_hash": "40cb68bd30652a0aadf4400d35ef91b4",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "dlnW",
+      "code_hash": "df6d2a159f9347a2e92adb4c3222f7ea",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TTti",
+      "code_hash": "fe2b314350a851b692c2c1cf4be21d40",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "RKFZ",
+      "code_hash": "1dc9108ac7514f150bfa4a5bba1c7fcf",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "IaQp",
+      "code_hash": "6d3d11086529d2db24538653b74014b8",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "IWgg",
+      "code_hash": "bb98d4477ecc13ad38e5db85fafcb9b5",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "fCoF",
+      "code_hash": "43d83c4eb716aba47d4ed518af8827af",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "LkGn",
+      "code_hash": "9e029d68594587019316cc8112931bd3",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "zVRe",
+      "code_hash": "634aa8daa0983669991ddcdf115afbbc",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "woaO",
+      "code_hash": "5bb478995e99a5a7c6d43de6eaebcd7a",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "HnMC",
+      "code_hash": "b167bf1395e18a73d6239392b480db90",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "wadT",
+      "code_hash": "fd12eebd1ba5e7980c5a24662cdd0936",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "VCRE",
+      "code_hash": "d75a1acd64bac6ff29208a25f84347bd",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "hgqU",
+      "code_hash": "2a48c9566415f04810d5834ffd58c4f2",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "PSUk",
+      "code_hash": "6e6106d07e3318eccdae0aac903a1e3b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "mfOT",
+      "code_hash": "1a981c7d19d7c1c1e5395efb2bac2e2c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "vGiW",
+      "code_hash": "b69069032dfc33c5b3522d7644574bd2",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "SYQT",
+      "code_hash": "fb7c270486c8511739528ff70a2f3d86",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "bMrW",
+      "code_hash": "332ee75dadb64defcd4630d2bedccafd",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "PSQn",
+      "code_hash": "a8a3ac6755de16935c652044a3146d69",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "OfTS",
+      "code_hash": "edbd79663e680aa39672dc1af5186fdb",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "lQxp",
+      "code_hash": "4e940e1e0efa7a7185392e73f91108ac",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Plbk",
+      "code_hash": "090380d3db635e1be7b025a862a4358d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "rSYo",
+      "code_hash": "a7b34dcdc32b0e5630692a373327e8c9",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "HuZB",
+      "code_hash": "6ed49585ccd41608a388925137999c98",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "WfYj",
+      "code_hash": "0aefb5a1ced9f3ad413bf5a121cd9580",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Ynfw",
+      "code_hash": "bb2ef11e433528545c0b6859b99b5c6a",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "LqFA",
+      "code_hash": "f4ee62eccf053137f3df3c70c57026d9",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "uDnK",
+      "code_hash": "17a6fe1b289a5106b0a5cd0d149db6f4",
+      "outputs": [],
+      "console": []
+    }
+  ]
+}
